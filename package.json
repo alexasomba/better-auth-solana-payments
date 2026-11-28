@@ -47,7 +47,7 @@
     "dev": "vp pack --watch",
     "test": "vp test run",
     "lint": "vp lint src test",
-    "typecheck": "tsc6 -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "vp check",
     "lint:package": "publint run --strict",
     "lint:types": "attw --profile esm-only --pack .",
@@ -74,5 +74,5 @@
   "engines": {
     "node": ">=22.0.0"
   },
-  "packageManager": "pnpm@12.11.2"
+  "packageManager": "pnpm@12.23.0"
 }

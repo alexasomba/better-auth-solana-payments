@@ -20,12 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.20.0
+        uses: voidzero-dev/setup-vp@v1.22.0
         with:
-          node-version: 22.23.3
+          node-version: 22.23.5
           cache: true
           run-install: |
             - args: ["--frozen-lockfile"]

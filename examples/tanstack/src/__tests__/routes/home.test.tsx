@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 const { useSession } = vi.hoisted(() => ({ useSession: vi.fn() }));
 vi.mock("@/lib/auth-client", () => ({ authClient: { useSession } }));
 
-import { HomePage } from "@/routes/index";
+import { HomePage } from "@/components/HomePage";
 
 describe("Solana example home route", () => {
   it("gates payment creation behind an authenticated session", () => {

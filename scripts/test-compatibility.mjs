@@ -15,7 +15,7 @@ const versions = process.argv.slice(2);
 if (versions.length === 0) throw new Error("Provide at least one Better Auth version.");
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const { name } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const { name, packageManager } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const work = mkdtempSync(join(tmpdir(), `${name}-compatibility-`));
 
 try {
@@ -30,6 +30,7 @@ try {
       join(consumer, "package.json"),
       JSON.stringify({
         private: true,
+        packageManager,
         dependencies: {
           [name]: `file:../${tarball}`,
           "better-auth": version,
@@ -51,7 +52,7 @@ try {
       { cwd: consumer, stdio: "inherit" },
     );
     execFileSync(
-      join(root, "node_modules", ".bin", "tsc6"),
+      join(root, "node_modules", ".bin", "tsc"),
       ["--strict", "--skipLibCheck", "--module", "NodeNext", "--target", "ES2022", "smoke.mts"],
       { cwd: consumer, stdio: "inherit" },
     );

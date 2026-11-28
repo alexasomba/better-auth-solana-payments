@@ -15,13 +15,7 @@ const config: UserConfig = defineConfig({
     entry: ["./src/index.ts", "./src/client.ts"],
     deps: {
       resolveDepSubpath: true,
-      neverBundle: [
-        /^better-auth($|\/)/,
-        /^better-call($|\/)/,
-        /^solana-payments($|\/)/,
-        "defu",
-        "zod",
-      ],
+      neverBundle: [/^better-auth($|\/)/, /^better-call($|\/)/, /^solana-payments($|\/)/, "zod"],
       onlyBundle: false,
     },
     treeshake: true,
