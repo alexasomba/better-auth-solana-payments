@@ -81,6 +81,8 @@ pnpm starter:export tanstack /tmp/solana-local --tarball /path/to/better-auth-so
 
 ## Demo y habilidades para agentes
 
+Consulta las guías de integración para agentes en inglés de [TanStack Start](skills/solana-tanstack-start/SKILL.md), [Next.js App Router](skills/solana-nextjs/SKILL.md) y [Hono en Cloudflare Workers](skills/solana-hono/SKILL.md).
+
 [TanStack Start](examples/tanstack/README.md) y [Next.js](examples/nextjs/README.md) muestran inicio de sesión, pago con cartera y verificación. [Hono](examples/hono/README.md) ofrece la API de pagos en un Worker.
 
 El paquete npm incluye [habilidades para agentes](skills). Con pnpm 12.11 o posterior, ejecuta `pnpm approve` tras instalarlo y aprueba sus habilidades cuando se te solicite. TanStack Intent puede localizar y cargar los mismos archivos.

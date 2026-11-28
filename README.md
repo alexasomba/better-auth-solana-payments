@@ -97,6 +97,9 @@ The [TanStack Start](examples/tanstack/README.md) and [Next.js](examples/nextjs/
 
 - [Set up Solana Pay checkout and payment intents](skills/better-auth-solana-payments-setup/SKILL.md)
 - [Verify Solana transactions and fulfill orders](skills/solana-payment-verification/SKILL.md)
+- [Integrate Solana Pay in TanStack Start](skills/solana-tanstack-start/SKILL.md)
+- [Integrate Solana Pay in Next.js App Router](skills/solana-nextjs/SKILL.md)
+- [Integrate Solana Pay in Hono and Cloudflare Workers](skills/solana-hono/SKILL.md)
 
 The npm package includes these skills. With pnpm 12.11 or later, run `pnpm approve` after installing the package to review and approve its skills. Use TanStack Intent to list and load them from your project.
 
