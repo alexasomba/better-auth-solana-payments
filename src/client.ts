@@ -1,4 +1,4 @@
-import type { BetterFetch, BetterFetchOption, BetterFetchResponse } from "@better-fetch/fetch";
+import type { BetterFetchOption, BetterFetchResponse } from "@better-fetch/fetch";
 import type { BetterAuthClientPlugin } from "better-auth/client";
 
 import type { solanaPayments as solanaPaymentsServer } from "./index.ts";
@@ -66,7 +66,7 @@ type SolanaPaymentsClientPluginInstance = Omit<
   id: "solanaPayments";
   $InferServerPlugin: ReturnType<typeof solanaPaymentsServer>;
   getActions: (
-    $fetch: BetterFetch,
+    $fetch: Parameters<NonNullable<BetterAuthClientPlugin["getActions"]>>[0],
     $store: unknown,
     options: unknown,
   ) => SolanaPaymentsClientActions;

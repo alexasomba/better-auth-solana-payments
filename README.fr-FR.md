@@ -10,6 +10,8 @@ Intégration de paiements Solana ponctuels pour [Better Auth](https://www.better
 pnpm add better-auth better-auth-solana-payments solana-payments
 ```
 
+Better Auth `>=1.4.22 <2`. L’exemple TanStack utilise Better Auth 1.7.28.
+
 Nécessite Node.js 22.22.2 ou version ultérieure et solana-payments 1.x.
 
 Les installations existantes doivent ajouter les champs de traitement avant la mise à niveau. Pour les noms de table et de colonne SQLite par défaut, voir `migrations/0.2.0-sqlite.sql` ; les schémas personnalisés doivent générer la migration Better Auth équivalente. Sauvegardez la base de données, vérifiez l’état d’exécution des lignes payantes, puis déployez.
@@ -99,6 +101,7 @@ cd examples/tanstack
 cp .env.example .env
 # Set SOLANA_MINT and SOLANA_RECIPIENT to your devnet SPL token and recipient.
 pnpm install
+vp -C ../.. pack
 pnpm dev
 ```
 

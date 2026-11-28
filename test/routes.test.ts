@@ -105,7 +105,7 @@ function context(adapter: ReturnType<typeof createAdapter>, userId = "user-1") {
     context: {
       adapter,
       session: { user: { id: userId }, session: { id: `session-${userId}` } },
-      hasPlugin: () => false,
+      options: { plugins: [] },
     },
     headers: new Headers(),
   };
@@ -277,7 +277,7 @@ describe("Solana payment routes", () => {
       context: {
         adapter,
         session: { user: { id: "user-1" }, session: { id: "session-user-1" } },
-        hasPlugin: (id: string) => id === "organization",
+        options: { plugins: [{ id: "organization" }] },
       },
       headers: new Headers(),
     };
@@ -323,7 +323,7 @@ describe("Solana payment routes", () => {
         ...context(adapter),
         context: {
           ...context(adapter).context,
-          hasPlugin: (id: string) => id === "organization",
+          options: { plugins: [{ id: "organization" }] },
         },
         body: { amount: "12.34", organizationId: "org-1" },
       }),
@@ -339,7 +339,7 @@ describe("Solana payment routes", () => {
       context: {
         adapter,
         session: { user: { id: "user-1" }, session: { id: "session-user-1" } },
-        hasPlugin: (id: string) => id === "organization",
+        options: { plugins: [{ id: "organization" }] },
       },
       headers: new Headers(),
     };

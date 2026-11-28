@@ -28,6 +28,7 @@ La interfaz de usuario también muestra los distintos estados de una intención 
 cp .env.example .env
 # Set SOLANA_MINT and SOLANA_RECIPIENT to a devnet SPL token and recipient.
 pnpm install
+vp -C ../.. pack
 pnpm dev
 ```
 

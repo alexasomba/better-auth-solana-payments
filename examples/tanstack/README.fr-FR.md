@@ -32,6 +32,7 @@ la redirection n’est jamais considérée comme une preuve de paiement.
 cp .env.example .env
 # Set SOLANA_MINT and SOLANA_RECIPIENT to a devnet SPL token and recipient.
 pnpm install
+vp -C ../.. pack
 pnpm dev
 ```
 
