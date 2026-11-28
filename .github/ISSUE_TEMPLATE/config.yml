@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the documentation
+    url: https://github.com/alexasomba/better-auth-solana-payments#readme
+    about: See setup, supported Better Auth versions, and starter commands.
+  - name: Report a security vulnerability privately
+    url: https://github.com/alexasomba/better-auth-solana-payments/security/advisories/new
+    about: Use private reporting for vulnerabilities and sensitive evidence.
