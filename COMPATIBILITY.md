@@ -14,3 +14,7 @@ for configuration and route usage.
 ## Payment verification
 
 Solana verification uses the configured SDK mint and RPC. A payment must be finalized before settlement. If verification reports that finality is pending, retry with the same intent. Apply the Better Auth schema to enforce the unique transaction signature constraint.
+
+An expired intent can still settle when the finalized transaction has an RPC
+block time within the original payment window. Retry verification with the
+original reference and signature.
