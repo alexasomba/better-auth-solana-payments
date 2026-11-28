@@ -49,5 +49,5 @@ export function solanaPayments(input: SolanaPaymentsOptions) {
     },
     schema: getSchema(options),
     $ERROR_CODES: ERROR_CODES,
-  } satisfies BetterAuthPlugin;
+  } satisfies BetterAuthPlugin & { version: typeof PACKAGE_VERSION };
 }

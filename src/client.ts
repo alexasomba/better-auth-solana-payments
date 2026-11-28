@@ -61,9 +61,10 @@ declare module "better-auth" {
 
 type SolanaPaymentsClientPluginInstance = Omit<
   BetterAuthClientPlugin,
-  "id" | "$InferServerPlugin" | "getActions"
+  "id" | "version" | "$InferServerPlugin" | "getActions"
 > & {
   id: "solanaPayments";
+  version: typeof PACKAGE_VERSION;
   $InferServerPlugin: ReturnType<typeof solanaPaymentsServer>;
   getActions: (
     $fetch: Parameters<NonNullable<BetterAuthClientPlugin["getActions"]>>[0],
