@@ -1,7 +1,7 @@
 ---
 name: better-auth-solana-payments-setup
 description: >-
-  Set up better-auth-solana-payments for one-time Solana Pay checkout. Use when installing the Better Auth server and browser plugins, configuring a read-only Solana SDK, selecting a cluster or token, enabling organization scope, or running the TanStack Start demo.
+  Set up one-time Solana Pay checkout with Better Auth. Use for server and browser plugin setup, RPC and token configuration, payment intents, and organization checkout.
 license: MIT
 metadata:
   library: better-auth-solana-payments
@@ -9,7 +9,9 @@ metadata:
   purpose: Configure a new Solana payment integration and create the first payment intent.
 ---
 
-# Set up Solana payments with Better Auth
+# Set up Solana Pay checkout with Better Auth
+
+Create a Solana Pay wallet link or QR code from an authenticated Better Auth payment intent. Configure the Solana RPC, token mint, and recipient on the server.
 
 1. Install `better-auth-solana-payments`, `better-auth`, and `solana-payments`. Use Node.js 22+, Better Auth `>=1.4.22 <2`, and the Solana SDK `^1.1.0`.
 2. On the server, create a `createReadOnlySolanaPayments` client with your RPC URL, token, and commitment. The `SOLANA_USDT` preset uses the mainnet USDT mint. Configure a mint on the same cluster as the RPC endpoint and recipient. Set a dedicated RPC provider for production.

@@ -1,7 +1,7 @@
 ---
 name: solana-payment-verification
 description: >-
-  Verify or fulfill a better-auth-solana-payments intent. Use for payment.verify, wallet signatures, confirmed or finalized settlement, onPaymentComplete retries, duplicate fulfillment, schema upgrades, refunds, and wrong-cluster or wrong-mint transfers.
+  Verify Solana Pay transactions in Better Auth. Use for finalized transfers, wallet signatures, retryable verification, fulfillment callbacks, and schema upgrades.
 license: MIT
 metadata:
   library: better-auth-solana-payments
@@ -9,10 +9,12 @@ metadata:
   purpose: Confirm Solana transfers and make application fulfillment recoverable.
 ---
 
-# Verify and fulfill Solana payments
+# Verify Solana Pay transactions and fulfill orders with Better Auth
+
+Verify a Solana Pay transfer against the original payment intent before fulfilling the order. Handle pending transactions and retries without duplicating side effects.
 
 1. After the wallet submits the transaction, call `authClient.payment.verify({ reference, signature })` using the original intent reference. The signature is optional and allows the SDK to check that candidate before scanning history. Include the intent's `organizationId` if it is organization-scoped. Use `payment.get({ reference })` with the same scope to read stored state without an RPC verification.
-2. Use the configured mint, token program, recipient, reference, and expected amount to validate the transfer. The minimum accepted commitment is `confirmed`. Choose `finalized` in the SDK when that policy is required. Keep the policy and cluster fixed for outstanding intents.
+2. Use the configured mint, token program, recipient, reference, and expected amount to validate the transfer. The plugin requires `finalized` settlement before marking an intent paid. A transfer observed at `confirmed` remains pending. Keep the network and token configuration stable for outstanding intents.
 3. On a transient RPC failure or while waiting for confirmation, retry verification with bounded backoff. A mismatch can mean the transfer is still unconfirmed or used a different asset or destination. Keep the payment pending and collect the signature, network, mint, and recipient for investigation.
 4. In `onPaymentComplete`, match the payment against the server-owned order and make side effects idempotent by reference. A conditional database claim allows one active callback. Failed callbacks can be retried through verification, and a crashed claim can be recovered after five minutes. Grant application access only after the server has confirmed the order and completed fulfillment.
 

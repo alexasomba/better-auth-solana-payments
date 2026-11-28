@@ -89,11 +89,16 @@ pnpm starter:export tanstack /tmp/solana-starter
 pnpm starter:export tanstack /tmp/solana-local --tarball /path/to/better-auth-solana-payments.tgz
 ```
 
-## Demo and agent skills
+## Demos and agent guides
 
 The [TanStack Start](examples/tanstack/README.md) and [Next.js](examples/nextjs/README.md) demos walk through sign-in, wallet checkout, and transfer verification. The [Hono example](examples/hono/README.md) exposes the same payment API from a Worker.
 
-The npm package includes [agent skills](skills). With pnpm 12.11 or later, run `pnpm approve` after installing the package and approve its skills when prompted. TanStack Intent can list and load the same files from your project.
+### Solana Pay integration skills
+
+- [Set up Solana Pay checkout and payment intents](skills/better-auth-solana-payments-setup/SKILL.md)
+- [Verify Solana transactions and fulfill orders](skills/solana-payment-verification/SKILL.md)
+
+The npm package includes these skills. With pnpm 12.11 or later, run `pnpm approve` after installing the package to review and approve its skills. Use TanStack Intent to list and load them from your project.
 
 ```sh
 pnpm dlx @tanstack/intent list
