@@ -28,6 +28,11 @@ la redirection n’est jamais considérée comme une preuve de paiement.
 
 ## Exécutez-le
 
+<!-- workspace-only:start -->
+
+Dans le dépôt du plugin, exécutez `vp pack` à la racine avant de lancer cette démo.
+<!-- workspace-only:end -->
+
 ```bash
 cp .env.example .env
 # Set SOLANA_MINT and SOLANA_RECIPIENT to a devnet SPL token and recipient.

@@ -10,8 +10,8 @@
     "test": "vp test run",
     "test:unit": "vp test run",
     "test:watch": "vp test",
-    "typecheck": "tsc6 --noEmit",
-    "test:devnet": "node scripts/devnet-smoke.mjs"
+    "typecheck": "tsc --noEmit",
+    "test:devnet": "node --env-file-if-exists=.env scripts/devnet-smoke.mjs"
   },
   "dependencies": {
     "@tanstack/react-router": "catalog:",
@@ -37,5 +37,5 @@
   "engines": {
     "node": ">=22.22.2"
   },
-  "packageManager": "pnpm@12.11.2"
+  "packageManager": "pnpm@12.23.0"
 }

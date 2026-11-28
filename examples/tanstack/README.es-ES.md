@@ -24,6 +24,11 @@ La interfaz de usuario también muestra los distintos estados de una intención 
 
 ## Ejecución
 
+<!-- workspace-only:start -->
+
+Si usas el repositorio del plugin, ejecuta `vp pack` desde la raíz antes de iniciar esta demo.
+<!-- workspace-only:end -->
+
 ```bash
 cp .env.example .env
 # Set SOLANA_MINT and SOLANA_RECIPIENT to a devnet SPL token and recipient.

@@ -1,4 +1,3 @@
-import type { BetterFetch } from "@better-fetch/fetch";
 import { describe, expect, it } from "vite-plus/test";
 
 import { solanaPaymentsClient } from "../src/client.ts";
@@ -11,7 +10,7 @@ describe("solanaPaymentsClient", () => {
       ((path: string, options: Record<string, unknown>) => {
         calls.push({ path, options });
         return Promise.resolve({});
-      }) as BetterFetch,
+      }) as Parameters<typeof plugin.getActions>[0],
       {},
       {},
     );

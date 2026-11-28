@@ -1,0 +1,27 @@
+{
+  "name": "hono-better-auth-solana-payments",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy --minify",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "vp -C ../.. check examples/hono"
+  },
+  "dependencies": {
+    "better-auth": "catalog:",
+    "better-auth-solana-payments": "workspace:*",
+    "hono": "catalog:",
+    "solana-payments": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "wrangler": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

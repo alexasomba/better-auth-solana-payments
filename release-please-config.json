@@ -10,6 +10,14 @@
     {
       "type": "generic",
       "path": "src/version.ts"
+    },
+    {
+      "type": "generic",
+      "path": "skills/better-auth-solana-payments-setup/SKILL.md"
+    },
+    {
+      "type": "generic",
+      "path": "skills/solana-payment-verification/SKILL.md"
     }
   ],
   "bump-minor-pre-major": true,

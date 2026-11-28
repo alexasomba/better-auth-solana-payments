@@ -66,7 +66,8 @@ async function paymentStore(ctx: GenericEndpointContext, organizationId?: string
       adapter: ctx.context.adapter,
       session,
       organizationId,
-      hasOrganizationPlugin: ctx.context.hasPlugin?.("organization") === true,
+      hasOrganizationPlugin:
+        ctx.context.options.plugins?.some((plugin) => plugin.id === "organization") === true,
     });
     await store.assertOwner();
     return store;

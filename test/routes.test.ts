@@ -100,12 +100,16 @@ function createDecimalSemanticsClient(decimals = 6) {
   };
 }
 
-function context(adapter: ReturnType<typeof createAdapter>, userId = "user-1") {
+function context(
+  adapter: ReturnType<typeof createAdapter>,
+  userId = "user-1",
+  plugins: { id: string }[] = [],
+) {
   return {
     context: {
       adapter,
       session: { user: { id: userId }, session: { id: `session-${userId}` } },
-      hasPlugin: () => false,
+      options: { plugins },
     },
     headers: new Headers(),
   };
@@ -277,7 +281,7 @@ describe("Solana payment routes", () => {
       context: {
         adapter,
         session: { user: { id: "user-1" }, session: { id: "session-user-1" } },
-        hasPlugin: (id: string) => id === "organization",
+        options: { plugins: [{ id: "organization" }] },
       },
       headers: new Headers(),
     };
@@ -320,11 +324,7 @@ describe("Solana payment routes", () => {
     ).rejects.toMatchObject({ body: { code: "UNAUTHORIZED_PAYMENT" } });
     await expect(
       plugin.endpoints.createPayment({
-        ...context(adapter),
-        context: {
-          ...context(adapter).context,
-          hasPlugin: (id: string) => id === "organization",
-        },
+        ...context(adapter, "user-1", [{ id: "organization" }]),
         body: { amount: "12.34", organizationId: "org-1" },
       }),
     ).rejects.toMatchObject({ body: { code: "UNAUTHORIZED_PAYMENT" } });
@@ -339,7 +339,7 @@ describe("Solana payment routes", () => {
       context: {
         adapter,
         session: { user: { id: "user-1" }, session: { id: "session-user-1" } },
-        hasPlugin: (id: string) => id === "organization",
+        options: { plugins: [{ id: "organization" }] },
       },
       headers: new Headers(),
     };
