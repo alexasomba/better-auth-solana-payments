@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.1](https://github.com/alexasomba/better-auth-solana-payments/compare/v0.5.0...v0.5.1) (2026-11-28)
+
+
+### Miscellaneous Chores
+
+* add contributor tooling and Docker demo ([#21](https://github.com/alexasomba/better-auth-solana-payments/issues/21)) ([1eb06ba](https://github.com/alexasomba/better-auth-solana-payments/commit/1eb06ba5ccd7bf1cab2e777d8adcd6951b5514cc))
+* **deps:** bump @types/node from 22.20.7 to 26.6.10 ([#23](https://github.com/alexasomba/better-auth-solana-payments/issues/23)) ([338335c](https://github.com/alexasomba/better-auth-solana-payments/commit/338335cfbba89d074ff7a5868e4fd0dca4ad63f4))
+* **release:** align Solana changelog sections ([#24](https://github.com/alexasomba/better-auth-solana-payments/issues/24)) ([6c9a4cf](https://github.com/alexasomba/better-auth-solana-payments/commit/6c9a4cf286c8f0d57b67adea7ee14ef44ce89887))
+* route Solana dependency bumps for review ([#22](https://github.com/alexasomba/better-auth-solana-payments/issues/22)) ([c48fdad](https://github.com/alexasomba/better-auth-solana-payments/commit/c48fdad32583837e7563a0dd715571eacb423def))
+
+
+### Documentation
+
+* **skills:** add Solana Pay guides for TanStack Start, Hono, and Next.js ([#25](https://github.com/alexasomba/better-auth-solana-payments/issues/25)) ([98c5a5f](https://github.com/alexasomba/better-auth-solana-payments/commit/98c5a5f6a44b69afc0e6facd21d722b36f6314ec))
+* **skills:** improve Solana Pay skill discovery ([#20](https://github.com/alexasomba/better-auth-solana-payments/issues/20)) ([86fb109](https://github.com/alexasomba/better-auth-solana-payments/commit/86fb109d88f42e273e9844f7df52ef8d20bb5612))
+
 ## [0.5.0](https://github.com/alexasomba/better-auth-solana-payments/compare/v0.4.0...v0.5.0) (2026-11-28)
 
 

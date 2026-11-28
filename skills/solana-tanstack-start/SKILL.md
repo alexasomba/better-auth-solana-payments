@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   library: better-auth-solana-payments
-  library_version: "0.5.0" # x-release-please-version
+  library_version: "0.5.1" # x-release-please-version
   purpose: Mount Better Auth and Solana Pay in TanStack Start and verify one-time SPL-token payments.
 ---
 
