@@ -1,7 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "node",
-  "package-name": "better-auth-solana-payments",
   "changelog-path": "CHANGELOG.md",
   "include-component-in-tag": false,
   "include-v-in-tag": true,
@@ -21,6 +20,15 @@
     }
   ],
   "bump-minor-pre-major": true,
+  "changelog-sections": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Bug Fixes" },
+    { "type": "chore", "section": "Miscellaneous Chores" },
+    { "type": "refactor", "section": "Refactors", "hidden": false },
+    { "type": "perf", "section": "Performance Improvements" },
+    { "type": "test", "section": "Tests", "hidden": true },
+    { "type": "docs", "section": "Documentation", "hidden": false }
+  ],
   "packages": {
     ".": {
       "release-type": "node",
