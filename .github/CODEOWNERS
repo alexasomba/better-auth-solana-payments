@@ -1,0 +1,6 @@
+# Route dependency updates to the package maintainer.
+/package.json @alexasomba
+/pnpm-lock.yaml @alexasomba
+/pnpm-workspace.yaml @alexasomba
+/examples/*/package.json @alexasomba
+/packages/*/package.json @alexasomba
