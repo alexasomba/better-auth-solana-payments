@@ -60,6 +60,14 @@ Keep the reference with your server-owned order. Present the payment URL as a So
 
 Match the payment to the order on the server and make `onPaymentComplete` idempotent by reference. Grant access after the payment is `paid` and fulfillment is `completed`. For organization payments, enable Better Auth's organization plugin and set `organization.enabled` in the Solana plugin and include the same `organizationId` on each payment call. See the [setup](skills/better-auth-solana-payments-setup/SKILL.md) and [verification](skills/solana-payment-verification/SKILL.md) guides.
 
+## Run the TanStack demo with Docker
+
+With Docker Compose 2.24 or later, run `docker compose up --build` from the repository root and open [http://localhost:3000](http://localhost:3000). Set `DEMO_PORT` in your shell to use another host port.
+
+The demo uses in-memory data. Restarting the container clears local accounts and demo billing records. To configure sandbox checkout, add the required values to the ignored root `.env.docker` file. Set `SOLANA_MINT`, `SOLANA_RECIPIENT`, and any RPC or token overrides for your devnet checkout. The container generates a local auth secret at startup when `BETTER_AUTH_SECRET` is unset.
+
+Run `docker compose down` to stop the demo. See [Contributing](CONTRIBUTING.md) for issue reports, local checks, and release notes.
+
 ## Standalone starters
 
 Scaffold a project with npm. TanStack Start is the default.
