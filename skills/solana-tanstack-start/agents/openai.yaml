@@ -1,0 +1,6 @@
+interface:
+  display_name: "Solana Pay with Better Auth in TanStack Start"
+  short_description: "Solana Pay checkout and verification in TanStack Start"
+  default_prompt: "Use $solana-tanstack-start to add a Solana Pay wallet checkout to my TanStack Start app."
+policy:
+  allow_implicit_invocation: true

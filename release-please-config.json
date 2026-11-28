@@ -26,6 +26,10 @@
     {
       "type": "generic",
       "path": "skills/solana-payment-verification/SKILL.md"
+    },
+    {
+      "type": "generic",
+      "path": "skills/solana-tanstack-start/SKILL.md"
     }
   ],
   "bump-minor-pre-major": true,
