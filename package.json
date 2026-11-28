@@ -51,7 +51,9 @@
     "check": "vp check",
     "lint:package": "publint run --strict",
     "lint:types": "attw --profile esm-only --pack .",
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "starter:export": "node scripts/export-starter.mjs",
+    "starter:check": "node scripts/check-starters.mjs"
   },
   "dependencies": {
     "zod": "catalog:"

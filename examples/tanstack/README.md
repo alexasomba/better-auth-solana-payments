@@ -28,11 +28,15 @@ redirect is never treated as proof of payment.
 
 ## Run it
 
+<!-- workspace-only:start -->
+
+In the plugin repository, run `vp pack` from its root before starting this demo.
+<!-- workspace-only:end -->
+
 ```bash
 cp .env.example .env
 # Set SOLANA_MINT and SOLANA_RECIPIENT to a devnet SPL token and recipient.
 pnpm install
-vp -C ../.. pack
 pnpm dev
 ```
 

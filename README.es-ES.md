@@ -58,6 +58,17 @@ Guarda la referencia con el pedido del servidor. Presenta la URL como enlace de 
 
 Comprueba el pago contra el pedido en el servidor y haz que `onPaymentComplete` sea idempotente por referencia. Concede acceso cuando el pago esté `paid` y la entrega `completed`. Para pagos de organización, activa el plugin de organización de Better Auth y configura `organization.enabled` en el plugin de Solana e incluye el mismo `organizationId` en cada llamada. [Configuración](skills/better-auth-solana-payments-setup/SKILL.md) · [Verificación y entrega](skills/solana-payment-verification/SKILL.md)
 
+## Proyectos independientes
+
+Descarga el proyecto independiente de TanStack en la próxima versión. El archivo incluye el lockfile y una plantilla de entorno. Extráelo, configura el entorno y ejecuta `pnpm install --frozen-lockfile` y `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-solana-payments/releases)
+
+Desde el repositorio, exporta la demo con el paquete publicado o con un tarball local generado mediante `vp pack` y `pnpm pack`.
+
+```sh
+pnpm starter:export tanstack /tmp/solana-starter
+pnpm starter:export tanstack /tmp/solana-local --tarball /path/to/better-auth-solana-payments.tgz
+```
+
 ## Demo y habilidades para agentes
 
 La [demo de TanStack Start](examples/tanstack/README.md) explica cómo configurar devnet, pagar con una cartera y verificar el resultado.

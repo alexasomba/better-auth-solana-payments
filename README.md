@@ -58,6 +58,17 @@ Keep the reference with your server-owned order. Present the payment URL as a So
 
 Match the payment to the order on the server and make `onPaymentComplete` idempotent by reference. Grant access after the payment is `paid` and fulfillment is `completed`. For organization payments, enable Better Auth's organization plugin and set `organization.enabled` in the Solana plugin and include the same `organizationId` on each payment call. See the [setup](skills/better-auth-solana-payments-setup/SKILL.md) and [verification](skills/solana-payment-verification/SKILL.md) guides.
 
+## Standalone starters
+
+Download the standalone TanStack starter from the next release. The archive includes the lockfile and environment template. Extract it, configure the sample environment file, then run `pnpm install --frozen-lockfile` and `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-solana-payments/releases)
+
+From a repository checkout, export a starter with the released package or with a local tarball built by `vp pack` followed by `pnpm pack`.
+
+```sh
+pnpm starter:export tanstack /tmp/solana-starter
+pnpm starter:export tanstack /tmp/solana-local --tarball /path/to/better-auth-solana-payments.tgz
+```
+
 ## Demo and agent skills
 
 The [TanStack Start demo](examples/tanstack/README.md) walks through devnet configuration, wallet checkout, and verification.
