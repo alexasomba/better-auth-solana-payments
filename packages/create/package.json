@@ -1,0 +1,29 @@
+{
+  "name": "create-better-auth-solana-payments",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Scaffold a better-auth-solana-payments example for TanStack Start, Next.js, or Hono.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexasomba/better-auth-solana-payments.git",
+    "directory": "packages/create"
+  },
+  "bin": {
+    "create-better-auth-solana-payments": "./bin/create.mjs"
+  },
+  "files": [
+    "bin",
+    "templates",
+    "README.md"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "starterTemplates": [
+    "tanstack",
+    "nextjs",
+    "hono"
+  ]
+}

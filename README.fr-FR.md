@@ -60,6 +60,16 @@ Rapprochez le paiement de la commande côté serveur et rendez `onPaymentComplet
 
 ## Starters autonomes
 
+Créez un projet avec npm. TanStack Start est le choix par défaut.
+
+```sh
+npm create better-auth-solana-payments@latest my-app
+npm create better-auth-solana-payments@latest my-next-app -- --template nextjs
+npm create better-auth-solana-payments@latest my-worker -- --template hono
+```
+
+Configurez l’environnement selon le README généré, puis exécutez `pnpm install --frozen-lockfile` et `pnpm dev`.
+
 Téléchargez le starter TanStack autonome dans la prochaine version. L’archive contient le fichier de verrouillage et un modèle d’environnement. Extrayez-la, configurez l’environnement, puis exécutez `pnpm install --frozen-lockfile` et `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-solana-payments/releases)
 
 Depuis le dépôt, exportez la démo avec le paquet publié ou une archive locale créée via `vp pack` puis `pnpm pack`.
@@ -71,7 +81,7 @@ pnpm starter:export tanstack /tmp/solana-local --tarball /path/to/better-auth-so
 
 ## Démo et compétences pour agents
 
-La [démo TanStack Start](examples/tanstack/README.md) présente la configuration de devnet, le paiement avec un portefeuille et la vérification.
+[TanStack Start](examples/tanstack/README.md) et [Next.js](examples/nextjs/README.md) présentent la connexion, le paiement par portefeuille et la vérification. [Hono](examples/hono/README.md) expose l’API de paiements dans un Worker.
 
 Le paquet npm inclut des [compétences pour agents](skills). Avec pnpm 12.11 ou une version ultérieure, exécutez `pnpm approve` après l’installation et approuvez les compétences proposées. TanStack Intent peut répertorier et charger les mêmes fichiers.
 

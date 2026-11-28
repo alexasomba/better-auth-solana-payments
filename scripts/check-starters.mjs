@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createServer as createRegistry } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
@@ -10,8 +12,13 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const plugin = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const demo = process.argv[2] ?? "tanstack";
-assert.ok(demo === "tanstack" && process.argv.length < 4, "Available demo: tanstack");
+const creator = JSON.parse(readFileSync(join(root, "packages/create/package.json"), "utf8"));
+const supported = creator.starterTemplates;
+const demos = process.argv.length > 2 ? process.argv.slice(2) : supported;
+assert.ok(
+  demos.every((demo) => supported.includes(demo)),
+  `Available demos: ${supported.join(", ")}`,
+);
 const work = mkdtempSync(join(tmpdir(), `${plugin.name}-starters-`));
 const env = {
   ...process.env,
@@ -50,8 +57,13 @@ async function endpoint(origin, path, { body, cookie } = {}) {
   return { response, data };
 }
 
-async function checkRuntime(cwd, origin, port) {
-  const args = ["run", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"];
+async function checkRuntime(demo, cwd, origin, port) {
+  const args =
+    demo === "hono"
+      ? ["run", "dev", "--ip", "127.0.0.1", "--port", String(port)]
+      : demo === "nextjs"
+        ? ["run", "start", "--hostname", "127.0.0.1", "--port", String(port)]
+        : ["run", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"];
   const server = spawn("pnpm", args, {
     cwd,
     env,
@@ -72,6 +84,7 @@ async function checkRuntime(cwd, origin, port) {
       await delay(250);
     }
     assert.equal(health?.response.status, 200, `${demo} auth health`);
+
     const signUp = await endpoint(origin, "/api/auth/sign-up/email", {
       body: {
         name: "Starter Buyer",
@@ -113,6 +126,64 @@ async function checkRuntime(cwd, origin, port) {
   }
 }
 
+async function createViaNpm(tarball, destinations) {
+  const packed = readFileSync(tarball);
+  const manifest = JSON.parse(
+    execFileSync("tar", ["-xOf", tarball, "package/package.json"], { encoding: "utf8" }),
+  );
+  const registry = createRegistry((request, response) => {
+    if (request.url === "/creator.tgz") {
+      response.setHeader("content-type", "application/octet-stream");
+      response.end(packed);
+    } else if (request.url === `/${manifest.name}`) {
+      response.setHeader("content-type", "application/json");
+      response.end(
+        JSON.stringify({
+          name: manifest.name,
+          "dist-tags": { latest: manifest.version },
+          versions: {
+            [manifest.version]: {
+              ...manifest,
+              dist: {
+                tarball: `${registryUrl}/creator.tgz`,
+                integrity: `sha512-${createHash("sha512").update(packed).digest("base64")}`,
+              },
+            },
+          },
+        }),
+      );
+    } else {
+      response.writeHead(404).end();
+    }
+  });
+  registry.listen(0, "127.0.0.1");
+  await once(registry, "listening");
+  const registryUrl = `http://127.0.0.1:${registry.address().port}`;
+  try {
+    for (const [demo, destination] of destinations) {
+      const npm = spawn(
+        "npm",
+        [
+          "--yes",
+          "--registry",
+          registryUrl,
+          "--cache",
+          join(work, "npm-cache"),
+          "create",
+          `${plugin.name}@latest`,
+          destination,
+          ...(demo === "tanstack" ? [] : ["--", "--template", demo]),
+        ],
+        { cwd: work, env, stdio: "inherit" },
+      );
+      const [code] = await once(npm, "exit");
+      assert.equal(code, 0, `npm create ${plugin.name} ${demo}`);
+    }
+  } finally {
+    await new Promise((resolve) => registry.close(resolve));
+  }
+}
+
 try {
   run("pnpm", ["exec", "vp", "pack"]);
   const archives = join(work, "archives");
@@ -120,38 +191,57 @@ try {
   run("pnpm", ["pack", "--pack-destination", archives]);
   const tarball = join(archives, `${plugin.name}-${plugin.version}.tgz`);
 
-  const cwd = join(work, demo);
-  run(process.execPath, [
-    join(root, "scripts", "export-starter.mjs"),
-    demo,
-    cwd,
-    "--tarball",
-    tarball,
-  ]);
-  run("pnpm", ["install", "--strict-peer-dependencies"], cwd);
-  const installed = realpathSync(join(cwd, "node_modules", plugin.name));
-  assert.ok(installed.startsWith(`${realpathSync(cwd)}${sep}node_modules${sep}`), installed);
-  const packed = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
-  assert.equal(packed.version, plugin.version);
+  const templates = join(work, "templates");
+  mkdirSync(templates);
+  for (const demo of supported) {
+    const folder = `${demo}-starter`;
+    const cwd = join(templates, folder);
+    run(process.execPath, [
+      join(root, "scripts", "export-starter.mjs"),
+      demo,
+      cwd,
+      "--tarball",
+      tarball,
+    ]);
+    run("pnpm", ["install", "--lockfile-only", "--strict-peer-dependencies"], cwd);
+    run("tar", ["-czf", join(archives, `${folder}.tar.gz`), "-C", templates, folder]);
+  }
+  run("pnpm", ["creator:pack", archives, archives]);
+  const destinations = demos.map((demo) => [demo, join(work, demo)]);
+  await createViaNpm(join(archives, `${creator.name}-${plugin.version}.tgz`), destinations);
+  for (const [demo, cwd] of destinations) {
+    run("pnpm", ["install", "--frozen-lockfile", "--strict-peer-dependencies"], cwd);
+    const installed = realpathSync(join(cwd, "node_modules", plugin.name));
+    assert.ok(installed.startsWith(`${realpathSync(cwd)}${sep}node_modules${sep}`), installed);
+    const packed = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
+    assert.equal(packed.version, plugin.version);
 
-  const port = await availablePort();
-  const origin = `http://127.0.0.1:${port}`;
-  const localEnv =
-    [
-      `BETTER_AUTH_URL=${origin}`,
-      `VITE_BETTER_AUTH_URL=${origin}`,
-      "BETTER_AUTH_SECRET=local-test-secret-for-standalone-verification",
-      "SOLANA_RPC_URL=http://127.0.0.1:1",
-      "SOLANA_MINT=So11111111111111111111111111111111111111112",
-      "SOLANA_DECIMALS=9",
-      "SOLANA_RECIPIENT=11111111111111111111111111111111",
-    ].join("\n") + "\n";
-  writeFileSync(join(cwd, ".env"), localEnv, { mode: 0o600 });
+    const port = await availablePort();
+    const origin = `http://127.0.0.1:${port}`;
+    const localEnv =
+      [
+        `BETTER_AUTH_URL=${origin}`,
+        `VITE_BETTER_AUTH_URL=${origin}`,
+        "BETTER_AUTH_SECRET=local-test-secret-for-standalone-verification",
+        "SOLANA_RPC_URL=http://127.0.0.1:1",
+        "SOLANA_MINT=So11111111111111111111111111111111111111112",
+        "SOLANA_DECIMALS=9",
+        "SOLANA_RECIPIENT=11111111111111111111111111111111",
+      ].join("\n") + "\n";
+    const envFile = demo === "nextjs" ? ".env.local" : demo === "tanstack" ? ".env" : ".dev.vars";
+    writeFileSync(join(cwd, envFile), localEnv, { mode: 0o600 });
 
-  run("pnpm", ["run", "typecheck"], cwd);
-  run("pnpm", ["run", "test"], cwd);
-  run("pnpm", ["run", "build"], cwd);
-  await checkRuntime(cwd, origin, port);
+    run("pnpm", ["run", "typecheck"], cwd);
+    const starter = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"));
+    if (starter.scripts.test) run("pnpm", ["run", "test"], cwd);
+    run("pnpm", ["run", "build"], cwd);
+    if (starter.scripts["wrangler:dry-run"]) run("pnpm", ["run", "wrangler:dry-run"], cwd);
+    await checkRuntime(demo, cwd, origin, port);
+    if (demo === "nextjs") {
+      run("pnpm", ["exec", "opennextjs-cloudflare", "build"], cwd);
+      run("pnpm", ["exec", "wrangler", "deploy", "--dry-run"], cwd);
+    }
+  }
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

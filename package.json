@@ -53,7 +53,8 @@
     "lint:types": "attw --profile esm-only --pack .",
     "prepare": "vp config",
     "starter:export": "node scripts/export-starter.mjs",
-    "starter:check": "node scripts/check-starters.mjs"
+    "starter:check": "node scripts/check-starters.mjs",
+    "creator:pack": "node scripts/pack-creator.mjs"
   },
   "dependencies": {
     "zod": "catalog:"

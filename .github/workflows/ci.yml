@@ -58,5 +58,5 @@ jobs:
       - name: Build TanStack example
         run: vp -C examples/tanstack build
 
-      - name: Verify standalone starters with the packed plugin
+      - name: Verify npm create and the standalone starters
         run: pnpm starter:check

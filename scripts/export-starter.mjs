@@ -116,6 +116,19 @@ for (const field of [
   }
 }
 
+for (const [name, command] of Object.entries(app.scripts)) {
+  if (!command.startsWith("vp -C ../.. ")) continue;
+  if (demo === "nextjs") {
+    // The standalone Next app checks types through Next's own compiler.
+    delete app.scripts[name];
+  } else {
+    app.scripts[name] = command
+      .replace("vp -C ../.. ", "vp ")
+      .replace(` examples/${demo}/`, " ")
+      .replace(` examples/${demo}`, " .");
+  }
+}
+
 const config = {};
 for (const name of [
   "allowBuilds",

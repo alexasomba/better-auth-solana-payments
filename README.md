@@ -60,6 +60,16 @@ Match the payment to the order on the server and make `onPaymentComplete` idempo
 
 ## Standalone starters
 
+Scaffold a project with npm. TanStack Start is the default.
+
+```sh
+npm create better-auth-solana-payments@latest my-app
+npm create better-auth-solana-payments@latest my-next-app -- --template nextjs
+npm create better-auth-solana-payments@latest my-worker -- --template hono
+```
+
+Set the environment variables from the generated README, then run `pnpm install --frozen-lockfile` and `pnpm dev`.
+
 Download the standalone TanStack starter from the next release. The archive includes the lockfile and environment template. Extract it, configure the sample environment file, then run `pnpm install --frozen-lockfile` and `pnpm dev`. [GitHub Releases](https://github.com/alexasomba/better-auth-solana-payments/releases)
 
 From a repository checkout, export a starter with the released package or with a local tarball built by `vp pack` followed by `pnpm pack`.
@@ -71,7 +81,7 @@ pnpm starter:export tanstack /tmp/solana-local --tarball /path/to/better-auth-so
 
 ## Demo and agent skills
 
-The [TanStack Start demo](examples/tanstack/README.md) walks through devnet configuration, wallet checkout, and verification.
+The [TanStack Start](examples/tanstack/README.md) and [Next.js](examples/nextjs/README.md) demos walk through sign-in, wallet checkout, and transfer verification. The [Hono example](examples/hono/README.md) exposes the same payment API from a Worker.
 
 The npm package includes [agent skills](skills). With pnpm 12.11 or later, run `pnpm approve` after installing the package and approve its skills when prompted. TanStack Intent can list and load the same files from your project.
 
