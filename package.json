@@ -6,7 +6,8 @@
     "better-auth",
     "payments",
     "solana",
-    "solana-pay"
+    "solana-pay",
+    "tanstack-intent"
   ],
   "homepage": "https://github.com/alexasomba/better-auth-solana-payments#readme",
   "bugs": {
@@ -20,7 +21,8 @@
   },
   "files": [
     "dist",
-    "migrations"
+    "migrations",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,
