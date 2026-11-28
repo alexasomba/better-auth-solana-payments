@@ -1,0 +1,6 @@
+interface:
+  display_name: "Solana Pay with Better Auth in Hono"
+  short_description: "Solana Pay endpoints and transfer verification in Hono"
+  default_prompt: "Use $solana-hono to add authenticated Solana Pay routes to my Hono Worker."
+policy:
+  allow_implicit_invocation: true

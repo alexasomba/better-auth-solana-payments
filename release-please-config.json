@@ -16,7 +16,19 @@
     },
     {
       "type": "generic",
+      "path": "skills/solana-nextjs/SKILL.md"
+    },
+    {
+      "type": "generic",
+      "path": "skills/solana-hono/SKILL.md"
+    },
+    {
+      "type": "generic",
       "path": "skills/solana-payment-verification/SKILL.md"
+    },
+    {
+      "type": "generic",
+      "path": "skills/solana-tanstack-start/SKILL.md"
     }
   ],
   "bump-minor-pre-major": true,
