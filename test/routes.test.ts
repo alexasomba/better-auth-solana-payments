@@ -238,6 +238,27 @@ describe("Solana payment routes", () => {
     });
   });
 
+  it("does not settle a second intent using a previously settled signature", async () => {
+    const adapter = createAdapter();
+    const callback = vi.fn();
+    const plugin = solanaPayments({
+      client: createClient() as never,
+      recipient: RECIPIENT,
+      onPaymentComplete: callback,
+    });
+    for (const user of ["user-1", "user-2"]) {
+      const ctx = context(adapter, user);
+      const payment = await plugin.endpoints.createPayment({ ...ctx, body: { amount: "12.34" } });
+      const verification = plugin.endpoints.verifyPayment({
+        ...ctx,
+        body: { reference: payment.reference },
+      });
+      if (user === "user-1") await expect(verification).resolves.toMatchObject({ status: "paid" });
+      else await expect(verification).rejects.toMatchObject({ body: { code: "INVALID_PAYMENT" } });
+    }
+    expect(callback).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps confirmed payments pending until finality", async () => {
     const adapter = createAdapter();
     const callback = vi.fn();

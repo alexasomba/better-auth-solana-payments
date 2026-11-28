@@ -93,6 +93,13 @@ export function createSolanaPaymentStore(context: SolanaPaymentStoreContext): So
     if (!payment) return { payment: null, transitioned: false };
     if (payment.status === "paid") return { payment, transitioned: false };
     if (payment.status !== "pending") return { payment: null, transitioned: false };
+    if (input.signature) {
+      const existing = await context.adapter.findOne<{ id: string }>({
+        model: SOLANA_PAYMENT_MODEL,
+        where: [{ field: "signature", value: input.signature }],
+      });
+      if (existing && existing.id !== payment.id) return { payment: null, transitioned: false };
+    }
     const updated = await context.adapter.update<SolanaPayment>({
       model: SOLANA_PAYMENT_MODEL,
       update: { status: "paid", ...input, updatedAt: new Date() },
