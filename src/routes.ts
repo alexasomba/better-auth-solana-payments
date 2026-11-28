@@ -205,11 +205,21 @@ export const verifyPayment = <P extends string = "/verify-payment">(
       );
       if (payment.status === "paid")
         return ctx.json(asResponse(await fulfillPayment(ctx, options, store, payment)));
-      if (payment.status === "expired" || payment.expiresAt <= new Date()) {
-        if (payment.status === "pending") await store.markExpired(payment.reference);
-        routeError("PAYMENT_EXPIRED", "Payment intent has expired.");
+      if (payment.status !== "pending" && payment.status !== "expired") {
+        routeError("INVALID_PAYMENT", "Payment cannot be settled.");
       }
-      if (payment.status !== "pending") routeError("INVALID_PAYMENT", "Payment is not pending.");
+
+      const configuredRequest = options.client.payments.createRequest({
+        amount: formatTokenAmount(payment.amount, payment.decimals),
+        recipient: payment.recipient,
+        reference: payment.reference,
+      });
+      if (
+        configuredRequest.mint !== payment.mint ||
+        configuredRequest.decimals !== payment.decimals
+      ) {
+        routeError("PAYMENT_MISMATCH", "Payment asset configuration changed.");
+      }
 
       let verified;
       try {
@@ -234,18 +244,63 @@ export const verifyPayment = <P extends string = "/verify-payment">(
           error instanceof Error ? error.message : "Payment did not match intent.",
         );
       }
+      const expired = payment.status === "expired" || payment.expiresAt.getTime() <= Date.now();
+      if (expired && !verified.found) {
+        await store.markExpired(payment.reference);
+        routeError("PAYMENT_EXPIRED", "Payment intent has expired.");
+      }
       if (
         !verified.found ||
         verified.reference !== payment.reference ||
         verified.recipient !== payment.recipient ||
+        !verified.signature ||
         verified.amount?.toString() !== payment.amount
       ) {
         routeError("PAYMENT_MISMATCH", "Payment did not exactly match the stored intent.");
       }
-      const { payment: paid } = await store.markPaidWithTransition(payment.reference, {
-        signature: verified.signature,
-        slot: verified.slot?.toString(),
-      });
+      if (verified.confirmationStatus !== "finalized") {
+        routeError(
+          "PAYMENT_PROVIDER_UNAVAILABLE",
+          "Payment is awaiting finality. Retry verification.",
+        );
+      }
+      if (expired) {
+        const rpc = await options.client.transactions
+          .retrieve({ signature: verified.signature })
+          .catch(() =>
+            routeError(
+              "PAYMENT_PROVIDER_UNAVAILABLE",
+              "Could not verify the transfer time. Retry verification.",
+            ),
+          );
+        const transaction = rpc.transaction;
+        const blockTime =
+          typeof transaction === "object" && transaction !== null && "blockTime" in transaction
+            ? transaction.blockTime
+            : undefined;
+        const seconds = typeof blockTime === "bigint" ? Number(blockTime) : blockTime;
+        if (
+          rpc.signature !== verified.signature ||
+          rpc.confirmationStatus !== "finalized" ||
+          rpc.err != null ||
+          (verified.slot != null && rpc.slot !== verified.slot) ||
+          typeof seconds !== "number" ||
+          !Number.isSafeInteger(seconds) ||
+          seconds < Math.floor(payment.createdAt.getTime() / 1000) ||
+          seconds * 1000 >= payment.expiresAt.getTime()
+        ) {
+          await store.markExpired(payment.reference);
+          routeError(
+            "PAYMENT_EXPIRED",
+            "No finalized transfer was recorded within the payment window.",
+          );
+        }
+      }
+      const { payment: paid } = await store.markPaidWithTransition(
+        payment.reference,
+        { signature: verified.signature, slot: verified.slot?.toString() },
+        expired,
+      );
       if (!paid) routeError("INVALID_PAYMENT", "Payment state could not be updated.");
       return ctx.json(asResponse(await fulfillPayment(ctx, options, store, paid)));
     },

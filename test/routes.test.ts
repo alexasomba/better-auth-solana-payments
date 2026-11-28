@@ -7,12 +7,14 @@ const RECIPIENT = "8VfCFVmXRBHtrMFxM41eNNFyqUhCGSzcKpM2gEuQ4pY1";
 const MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY1eWAPYxe5hQkzX";
 
 type Row = Record<string, unknown>;
-type Where = { field: string; value: unknown }[];
+type Where = { field: string; value: unknown; operator?: string }[];
 
 function createAdapter(initial: Record<string, Row[]> = {}) {
   const tables = structuredClone(initial);
   const matches = (row: Row, where: Where = []) =>
-    where.every(({ field, value }) => row[field] === value);
+    where.every(({ field, value, operator }) =>
+      operator === "in" && Array.isArray(value) ? value.includes(row[field]) : row[field] === value,
+    );
   return {
     tables,
     async create<T>({ model, data }: { model: string; data: Row }) {
@@ -30,8 +32,17 @@ function createAdapter(initial: Record<string, Row[]> = {}) {
   };
 }
 
-function createClient(verification = {}) {
+function createClient(verification = {}, blockTime?: number) {
   return {
+    transactions: {
+      retrieve: vi.fn(async ({ signature }: { signature: string }) => ({
+        signature,
+        slot: 299123456n,
+        confirmationStatus: "finalized",
+        err: null,
+        transaction: { blockTime },
+      })),
+    },
     payments: {
       createRequest: vi.fn(({ amount, recipient, reference }) => ({
         reference: reference ?? "generated-reference",
@@ -51,6 +62,7 @@ function createClient(verification = {}) {
       ),
       verify: vi.fn(async (input) => ({
         found: true,
+        confirmationStatus: "finalized",
         reference: input.reference,
         recipient: input.recipient,
         amount: parseTokenAmount(input.amount as string, 6),
@@ -88,6 +100,7 @@ function createDecimalSemanticsClient(decimals = 6) {
           verifyAmounts.push(input.amount as string);
           return {
             found: true,
+            confirmationStatus: "finalized",
             reference: input.reference,
             recipient: input.recipient,
             amount: parseTokenAmount(input.amount as string, decimals),
@@ -235,6 +248,120 @@ describe("Solana payment routes", () => {
       amount: "12.34",
     });
   });
+
+  it("does not settle a second intent using a previously settled signature", async () => {
+    const adapter = createAdapter();
+    const callback = vi.fn();
+    const plugin = solanaPayments({
+      client: createClient() as never,
+      recipient: RECIPIENT,
+      onPaymentComplete: callback,
+    });
+    for (const user of ["user-1", "user-2"]) {
+      const ctx = context(adapter, user);
+      const payment = await plugin.endpoints.createPayment({ ...ctx, body: { amount: "12.34" } });
+      const verification = plugin.endpoints.verifyPayment({
+        ...ctx,
+        body: { reference: payment.reference },
+      });
+      if (user === "user-1") await expect(verification).resolves.toMatchObject({ status: "paid" });
+      else await expect(verification).rejects.toMatchObject({ body: { code: "INVALID_PAYMENT" } });
+    }
+    expect(callback).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps confirmed payments pending until finality", async () => {
+    const adapter = createAdapter();
+    const callback = vi.fn();
+    const plugin = solanaPayments({
+      client: createClient({ confirmationStatus: "confirmed" }) as never,
+      recipient: RECIPIENT,
+      onPaymentComplete: callback,
+    });
+    const created = await plugin.endpoints.createPayment({
+      ...context(adapter),
+      body: { amount: "12.34" },
+    });
+    await expect(
+      plugin.endpoints.verifyPayment({
+        ...context(adapter),
+        body: { reference: created.reference },
+      }),
+    ).rejects.toMatchObject({ body: { code: "PAYMENT_PROVIDER_UNAVAILABLE" } });
+    expect(callback).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])(
+    "recovers a timely finalized transfer after expiry (lookup=%s)",
+    async (lookup) => {
+      const now = new Date("2026-10-01T12:00:00Z").getTime();
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(now);
+        const adapter = createAdapter();
+        const callback = vi.fn();
+        const plugin = solanaPayments({
+          client: createClient({}, now / 1000 + 2) as never,
+          recipient: RECIPIENT,
+          paymentExpirationMs: 10_000,
+          onPaymentComplete: callback,
+        });
+        const ctx = context(adapter);
+        const created = await plugin.endpoints.createPayment({ ...ctx, body: { amount: "12.34" } });
+        vi.setSystemTime(now + 20_000);
+        if (lookup) {
+          await expect(
+            plugin.endpoints.getPayment({
+              ...ctx,
+              query: { reference: created.reference },
+            }),
+          ).resolves.toMatchObject({ status: "expired" });
+        }
+        for (const _ of [1, 2]) {
+          await expect(
+            plugin.endpoints.verifyPayment({
+              ...ctx,
+              body: { reference: created.reference },
+            }),
+          ).resolves.toMatchObject({ status: "paid" });
+        }
+        expect(callback).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it.each([undefined, -1, 11])(
+    "rejects recovery for missing or out-of-window block time (%s)",
+    async (offset) => {
+      const now = new Date("2026-10-01T12:00:00Z").getTime();
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(now);
+        const adapter = createAdapter();
+        const callback = vi.fn();
+        const plugin = solanaPayments({
+          client: createClient({}, offset === undefined ? undefined : now / 1000 + offset) as never,
+          recipient: RECIPIENT,
+          paymentExpirationMs: 10_000,
+          onPaymentComplete: callback,
+        });
+        const ctx = context(adapter);
+        const created = await plugin.endpoints.createPayment({ ...ctx, body: { amount: "12.34" } });
+        vi.setSystemTime(now + 20_000);
+        await expect(
+          plugin.endpoints.verifyPayment({
+            ...ctx,
+            body: { reference: created.reference },
+          }),
+        ).rejects.toMatchObject({ body: { code: "PAYMENT_EXPIRED" } });
+        expect(callback).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 
   it("expires pending records, enforces ownership and invokes completion only for the first paid transition", async () => {
     const adapter = createAdapter();

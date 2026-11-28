@@ -9,7 +9,10 @@ type Adapter = {
   findOne<T>(input: { model: string; where: WhereClause }): Promise<T | null>;
   update<T>(input: { model: string; update: Partial<T>; where: WhereClause }): Promise<T | null>;
 };
-type WhereClause = { field: string; value: string | null }[];
+type WhereClause = (
+  | { field: string; value: string | null }
+  | { field: string; operator: "in"; value: string[] }
+)[];
 
 export interface SolanaPaymentStoreContext {
   adapter: Adapter;
@@ -39,7 +42,11 @@ export interface SolanaPaymentStore {
   findById(id: string): Promise<SolanaPayment | null>;
   findByReference(reference: string): Promise<SolanaPayment | null>;
   markPaid(reference: string, input?: MarkPaidInput): Promise<SolanaPayment | null>;
-  markPaidWithTransition(reference: string, input?: MarkPaidInput): Promise<MarkPaidResult>;
+  markPaidWithTransition(
+    reference: string,
+    input?: MarkPaidInput,
+    recoverExpired?: boolean,
+  ): Promise<MarkPaidResult>;
   claimFulfillment(reference: string): Promise<SolanaPayment | null>;
   finishFulfillment(
     reference: string,
@@ -88,17 +95,29 @@ export function createSolanaPaymentStore(context: SolanaPaymentStoreContext): So
   const markPaidWithTransition = async (
     reference: string,
     input: MarkPaidInput = {},
+    recoverExpired = false,
   ): Promise<MarkPaidResult> => {
     const payment = await findByReference(reference);
     if (!payment) return { payment: null, transitioned: false };
     if (payment.status === "paid") return { payment, transitioned: false };
-    if (payment.status !== "pending") return { payment: null, transitioned: false };
+    if (payment.status !== "pending" && !(recoverExpired && payment.status === "expired")) {
+      return { payment: null, transitioned: false };
+    }
+    if (input.signature) {
+      const existing = await context.adapter.findOne<{ id: string }>({
+        model: SOLANA_PAYMENT_MODEL,
+        where: [{ field: "signature", value: input.signature }],
+      });
+      if (existing && existing.id !== payment.id) return { payment: null, transitioned: false };
+    }
     const updated = await context.adapter.update<SolanaPayment>({
       model: SOLANA_PAYMENT_MODEL,
       update: { status: "paid", ...input, updatedAt: new Date() },
       where: await paymentWhere([
         { field: "id", value: payment.id },
-        { field: "status", value: "pending" },
+        recoverExpired
+          ? { field: "status", operator: "in", value: ["pending", "expired"] }
+          : { field: "status", value: "pending" },
       ]),
     });
     if (updated) return { payment: updated, transitioned: true };
