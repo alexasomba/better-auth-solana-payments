@@ -211,6 +211,18 @@ export const verifyPayment = <P extends string = "/verify-payment">(
       }
       if (payment.status !== "pending") routeError("INVALID_PAYMENT", "Payment is not pending.");
 
+      const configuredRequest = options.client.payments.createRequest({
+        amount: formatTokenAmount(payment.amount, payment.decimals),
+        recipient: payment.recipient,
+        reference: payment.reference,
+      });
+      if (
+        configuredRequest.mint !== payment.mint ||
+        configuredRequest.decimals !== payment.decimals
+      ) {
+        routeError("PAYMENT_MISMATCH", "Payment asset configuration changed.");
+      }
+
       let verified;
       try {
         verified = await options.client.payments.verify({
@@ -238,9 +250,16 @@ export const verifyPayment = <P extends string = "/verify-payment">(
         !verified.found ||
         verified.reference !== payment.reference ||
         verified.recipient !== payment.recipient ||
+        !verified.signature ||
         verified.amount?.toString() !== payment.amount
       ) {
         routeError("PAYMENT_MISMATCH", "Payment did not exactly match the stored intent.");
+      }
+      if (verified.confirmationStatus !== "finalized") {
+        routeError(
+          "PAYMENT_PROVIDER_UNAVAILABLE",
+          "Payment is awaiting finality. Retry verification.",
+        );
       }
       const { payment: paid } = await store.markPaidWithTransition(payment.reference, {
         signature: verified.signature,

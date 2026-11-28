@@ -51,6 +51,7 @@ function createClient(verification = {}) {
       ),
       verify: vi.fn(async (input) => ({
         found: true,
+        confirmationStatus: "finalized",
         reference: input.reference,
         recipient: input.recipient,
         amount: parseTokenAmount(input.amount as string, 6),
@@ -88,6 +89,7 @@ function createDecimalSemanticsClient(decimals = 6) {
           verifyAmounts.push(input.amount as string);
           return {
             found: true,
+            confirmationStatus: "finalized",
             reference: input.reference,
             recipient: input.recipient,
             amount: parseTokenAmount(input.amount as string, decimals),
@@ -234,6 +236,27 @@ describe("Solana payment routes", () => {
       recipient: RECIPIENT,
       amount: "12.34",
     });
+  });
+
+  it("keeps confirmed payments pending until finality", async () => {
+    const adapter = createAdapter();
+    const callback = vi.fn();
+    const plugin = solanaPayments({
+      client: createClient({ confirmationStatus: "confirmed" }) as never,
+      recipient: RECIPIENT,
+      onPaymentComplete: callback,
+    });
+    const created = await plugin.endpoints.createPayment({
+      ...context(adapter),
+      body: { amount: "12.34" },
+    });
+    await expect(
+      plugin.endpoints.verifyPayment({
+        ...context(adapter),
+        body: { reference: created.reference },
+      }),
+    ).rejects.toMatchObject({ body: { code: "PAYMENT_PROVIDER_UNAVAILABLE" } });
+    expect(callback).not.toHaveBeenCalled();
   });
 
   it("expires pending records, enforces ownership and invokes completion only for the first paid transition", async () => {

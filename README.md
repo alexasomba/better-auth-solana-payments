@@ -12,6 +12,8 @@ pnpm add better-auth better-auth-solana-payments solana-payments
 
 Requires Node.js 22+, Better Auth `>=1.4.22 <2`, and `solana-payments` `^1.1.0`.
 
+See the [API and compatibility policy](COMPATIBILITY.md).
+
 ## Configure Better Auth
 
 Set `SOLANA_RPC_URL` and `SOLANA_RECIPIENT` on the server. This example uses the mainnet USDT mint. Choose a matching mint and RPC endpoint for your cluster.
