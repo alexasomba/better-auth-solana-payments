@@ -11,7 +11,7 @@
     "test:unit": "vp test run",
     "test:watch": "vp test",
     "typecheck": "tsc6 --noEmit",
-    "test:devnet": "node scripts/devnet-smoke.mjs"
+    "test:devnet": "node --env-file-if-exists=.env scripts/devnet-smoke.mjs"
   },
   "dependencies": {
     "@tanstack/react-router": "catalog:",
