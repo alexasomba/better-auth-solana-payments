@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   library: better-auth-solana-payments
-  library_version: "0.4.0" # x-release-please-version
+  library_version: "0.5.0" # x-release-please-version
   purpose: Configure a new Solana payment integration and create the first payment intent.
 ---
 

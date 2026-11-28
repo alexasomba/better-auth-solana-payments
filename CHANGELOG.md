@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/alexasomba/better-auth-solana-payments/compare/v0.4.0...v0.5.0) (2026-11-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* require finalized Solana payments before fulfillment ([#18](https://github.com/alexasomba/better-auth-solana-payments/issues/18))
+
+### Bug Fixes
+
+* require finalized Solana payments before fulfillment ([#18](https://github.com/alexasomba/better-auth-solana-payments/issues/18)) ([1705b59](https://github.com/alexasomba/better-auth-solana-payments/commit/1705b5929ddd5e8e75bb96a589194d97589551e9))
+
 ## [0.4.0](https://github.com/alexasomba/better-auth-solana-payments/compare/v0.3.1...v0.4.0) (2026-10-10)
 
 
