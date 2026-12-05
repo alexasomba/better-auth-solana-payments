@@ -28,7 +28,7 @@ catalog:
   "vite-plus": "1.8.0"
   "zod": "^4.6.7"
   vite: "npm:@voidzero-dev/vite-plus-core@8.3.8001"
-  wrangler: "4.168.0"
+  wrangler: "4.170.0"
 
 # Next.js uses the TypeScript 6 JavaScript compiler API.
 catalogs:
